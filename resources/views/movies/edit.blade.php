@@ -1,66 +1,73 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <title>Edit Movie — {{ $movie->title }}</title>
-    <style>
-        body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 0 1rem; }
-        label { display: block; margin-top: 1rem; font-weight: bold; }
-        input, select, textarea { margin-top: 0.3rem; width: 100%; padding: 0.5rem; }
-        button { margin-top: 1.5rem; padding: 0.7rem 1.5rem; background: #0066cc; color: white; border: none; border-radius: 4px; cursor: pointer; }
-        .error { color: red; margin-top: 0.3rem; font-size: 0.9rem; }
-        .cancel { margin-left: 1rem; color: #666; text-decoration: none; }
-    </style>
-</head>
-<body>
+@extends('layouts.app')
 
-<h1>Edit Movie</h1>
+@section('content')
+<div class="container">
+    <h1 class="mb-4">Edit Movie</h1>
 
-{{-- ✅ C3: Action papunta sa movies.update route --}}
-<form method="POST" action="{{ route('movies.update', $movie) }}">
-    @csrf
-    @method('PUT') {{-- ✅ C4: Para maging PUT ang request --}}
+    @if($errors->any())
+        <div class="alert alert-danger">
+            <strong>Please fix these errors:</strong>
+            <ul class="mt-2 mb-0">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
 
-    <label>Title</label>
-    {{-- ✅ C5: old() + fallback sa record value --}}
-    <input type="text" name="title" value="{{ old('title', $movie->title) }}">
-    @error('title') <p class="error">{{ $message }}</p> @enderror
+    <form method="POST" action="{{ route('movies.update', $movie->id) }}">
+        @csrf
+        @method('PUT')
 
-    <label>Director</label>
-    <input type="text" name="director" value="{{ old('director', $movie->director) }}">
-    @error('director') <p class="error">{{ $message }}</p> @enderror
+        <div class="mb-3">
+            <label class="form-label">Title <span class="text-danger">*</span></label>
+            <input type="text" name="title" class="form-control @error('title') is-invalid @enderror" value="{{ old('title', $movie->title) }}">
+            @error('title') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
 
-    <label>Year</label>
-    <input type="number" name="year" value="{{ old('year', $movie->year) }}">
-    @error('year') <p class="error">{{ $message }}</p> @enderror
+        <div class="mb-3">
+            <label class="form-label">Director <span class="text-danger">*</span></label>
+            <input type="text" name="director" class="form-control @error('director') is-invalid @enderror" value="{{ old('director', $movie->director) }}">
+            @error('director') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
 
-    <label>Genre</label>
-    <select name="genre_id">
-        <option value="">-- Select Genre --</option>
-        @foreach ($genres as $genre)
-            <option value="{{ $genre->id }}"
-                {{-- ✅ C6: Tama ang pagkaselect --}}
-                @selected(old('genre_id', $movie->genre_id) == $genre->id)>
-                {{ $genre->name }}
-            </option>
-        @endforeach
-    </select>
-    @error('genre_id') <p class="error">{{ $message }}</p> @enderror
+        <div class="mb-3">
+            <label class="form-label">Year <span class="text-danger">*</span></label>
+            <input type="number" name="year" class="form-control @error('year') is-invalid @enderror" value="{{ old('year', $movie->year) }}" min="1888" max="2100">
+            @error('year') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
 
-    <label>Featured?</label>
-    <select name="is_featured">
-        <option value="1" @selected(old('is_featured', $movie->is_featured) == 1)>Yes</option>
-        <option value="0" @selected(old('is_featured', $movie->is_featured) == 0)>No</option>
-    </select>
-    @error('is_featured') <p class="error">{{ $message }}</p> @enderror
+        <div class="mb-3">
+            <label class="form-label">Genre <span class="text-danger">*</span></label>
+            <select name="genre_id" class="form-select @error('genre_id') is-invalid @enderror">
+                <option value="">-- Select Genre --</option>
+                @foreach($genres as $genre)
+                    <option value="{{ $genre->id }}" {{ old('genre_id', $movie->genre_id) == $genre->id ? 'selected' : '' }}>
+                        {{ $genre->name }}
+                    </option>
+                @endforeach
+            </select>
+            @error('genre_id') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
 
-    <label>Description (optional)</label>
-    <textarea name="description" rows="4">{{ old('description', $movie->description) }}</textarea>
-    @error('description') <p class="error">{{ $message }}</p> @enderror
+        <div class="mb-3">
+            <label class="form-label">Featured <span class="text-danger">*</span></label>
+            <select name="is_featured" class="form-select @error('is_featured') is-invalid @enderror">
+                <option value="">-- Choose --</option>
+                <option value="1" {{ old('is_featured', $movie->is_featured) === 1 ? 'selected' : '' }}>Yes</option>
+                <option value="0" {{ old('is_featured', $movie->is_featured) === 0 ? 'selected' : '' }}>No</option>
+            </select>
+            @error('is_featured') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
 
-    <button type="submit">Update Movie</button>
-    <a href="{{ route('movies.index') }}" class="cancel">Cancel</a>
-</form>
+        <div class="mb-3">
+            <label class="form-label">Description</label>
+            <textarea name="description" rows="3" class="form-control @error('description') is-invalid @enderror">{{ old('description', $movie->description) }}</textarea>
+            @error('description') <div class="invalid-feedback">{{ $message }}</div> @enderror
+        </div>
 
-</body>
-</html>
+        <button type="submit" class="btn btn-primary">Update Movie</button>
+        <a href="{{ route('movies.index') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+@endsection

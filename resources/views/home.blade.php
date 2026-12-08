@@ -1,38 +1,42 @@
 @extends('layouts.app')
 
-@section('title', 'Welcome')
-
 @section('content')
-<div class="row align-items-center mb-5">
-    <div class="col-md-4 text-center">
-        <img src="{{ asset('img/profile.jpg') }}" alt="Profile" width="150" height="150" class="rounded-circle mb-3">
-        <p class="mb-0"><strong>Amor Tonio</strong></p>
-        <p class="mb-0">BS Information Technology</p>
-        <p class="mb-0">Year 4 — Block 4A</p>
-    </div>
-    <div class="col-md-8">
-        <h2>Discover and Manage Your Personal Library</h2>
-        <p class="lead">Welcome to Book App — your simple and elegant solution for keeping track of the books you own, have read, or want to read. Browse your collection, mark favorites, and find your next great read.</p>
-        <a href="{{ route('books.index') }}" class="btn btn-primary btn-lg">View My Library</a>
-    </div>
-</div>
+<div class="container">
 
-<div class="row">
-    <div class="col-md-6">
-        <div class="card text-center">
-            <div class="card-body">
-                <h3>{{ $bookCount }}</h3>
-                <p class="text-muted">Total Books</p>
+    {{-- ✅ Welcome message — lalabas pag naka-login --}}
+    @auth
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            Welcome, Aira!
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+    @endauth
+
+    {{-- ✅ Title at intro --}}
+    <h2 class="mb-2">Movie Collection Dashboard</h2>
+    <p class="text-muted mb-4">Here's an overview of your movie library.</p>
+
+    {{-- ✅ Counts --}}
+    <div class="row">
+        <div class="col-md-6">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3>{{ $movieCount }}</h3>
+                    <p class="text-muted">Total Movies</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h3>{{ $genreCount }}</h3>
+                    <p class="text-muted">Genres</p>
+                </div>
             </div>
         </div>
     </div>
-    <div class="col-md-6">
-        <div class="card text-center">
-            <div class="card-body">
-                <h3>{{ $featuredCount }}</h3>
-                <p class="text-muted">Featured Books</p>
-            </div>
-        </div>
+    
+    <div class="mt-4">
+        <a href="{{ route('movies.index') }}" class="btn btn-primary">View All Movies</a>
     </div>
 </div>
 @endsection
